@@ -1,0 +1,2266 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EvdeİsrafYok | Akıllı Mutfak ve Gıda Takip Uygulaması</title>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js via CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+              800: '#065f46',
+              900: '#064e3b',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      color-scheme: light;
+      --page: #f5f8f4;
+      --ink: #17251d;
+      --muted: #647568;
+      --green: #18764f;
+      --green-dark: #105b3d;
+      --line: #e2eae2;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(ellipse at 10% 0%, rgba(205, 235, 211, .34), transparent 34rem),
+        var(--page);
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    header {
+      background: rgba(255, 255, 255, .94) !important;
+      border-color: var(--line) !important;
+      box-shadow: 0 8px 30px rgba(27, 55, 37, .045) !important;
+      backdrop-filter: blur(14px);
+    }
+
+    .brand-mark {
+      background: linear-gradient(145deg, #25865b, #105b3d) !important;
+      box-shadow: 0 8px 18px rgba(24, 118, 79, .2) !important;
+    }
+
+    .tab-btn {
+      border: 1px solid transparent;
+      min-height: 40px;
+      transition: background-color .18s ease, color .18s ease, border-color .18s ease, transform .18s ease;
+    }
+
+    .tab-btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .tab-btn.bg-emerald-600 {
+      background: linear-gradient(135deg, #218253, #146541) !important;
+      box-shadow: 0 5px 12px rgba(24, 118, 79, .17);
+    }
+
+    .tab-btn:not(.bg-emerald-600):hover {
+      background: #f0f6f0;
+      border-color: #e1ebe1;
+      color: #185f40;
+    }
+
+    main {
+      padding-top: 1.75rem !important;
+    }
+
+    main .rounded-2xl.border-slate-200 {
+      border-color: var(--line) !important;
+      box-shadow: 0 5px 18px rgba(28, 54, 35, .035);
+    }
+
+    .module-view > .grid > div,
+    .module-view > .grid > div > .bg-white {
+      transition: box-shadow .2s ease, border-color .2s ease;
+    }
+
+    main input:not([type="checkbox"]),
+    main select {
+      min-height: 40px;
+      border-color: #d7e1d8;
+      transition: border-color .16s ease, box-shadow .16s ease;
+    }
+
+    main input:focus,
+    main select:focus {
+      border-color: #3a9a69 !important;
+      box-shadow: 0 0 0 3px rgba(58, 154, 105, .13);
+    }
+
+    main button[type="submit"],
+    #log-reminder-check-btn,
+    #toggle-sample-data-btn {
+      background-image: linear-gradient(135deg, #238456, #146541);
+      box-shadow: 0 5px 12px rgba(24, 118, 79, .12);
+      transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
+    }
+
+    main button[type="submit"]:hover,
+    #log-reminder-check-btn:hover,
+    #toggle-sample-data-btn:hover {
+      filter: brightness(1.04);
+      box-shadow: 0 8px 18px rgba(24, 118, 79, .18);
+      transform: translateY(-1px);
+    }
+
+    .welcome-panel {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      border: 1px solid rgba(207, 229, 210, .9);
+      border-radius: 1.5rem;
+      background:
+        radial-gradient(circle at 82% 18%, rgba(255, 255, 255, .72), transparent 16rem),
+        linear-gradient(115deg, #eaf5e9 0%, #f5f8ed 58%, #e4f1e4 100%);
+      box-shadow: 0 14px 36px rgba(41, 81, 49, .07);
+    }
+
+    .welcome-panel::after {
+      position: absolute;
+      z-index: -1;
+      right: -3rem;
+      bottom: -7rem;
+      width: 18rem;
+      height: 18rem;
+      border: 1px solid rgba(55, 130, 77, .12);
+      border-radius: 50%;
+      box-shadow: 0 0 0 2rem rgba(55, 130, 77, .035), 0 0 0 4rem rgba(55, 130, 77, .025);
+      content: "";
+    }
+
+    .welcome-step {
+      border: 1px solid rgba(218, 233, 217, .95);
+      background: rgba(255, 255, 255, .74);
+      box-shadow: 0 4px 12px rgba(36, 76, 43, .04);
+      backdrop-filter: blur(8px);
+    }
+
+    .section-intro {
+      padding: .35rem 0 .1rem;
+    }
+
+    footer {
+      border-color: var(--line) !important;
+      background: rgba(255, 255, 255, .8) !important;
+    }
+
+    :focus-visible {
+      outline: 3px solid rgba(35, 132, 86, .45);
+      outline-offset: 3px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+      }
+    }
+
+    /* Custom subtle scrollbars for tables on mobile */
+    .table-scroll::-webkit-scrollbar {
+      height: 6px;
+    }
+    .table-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-800">
+
+  <!-- Top Navigation & Status Bar -->
+  <header class="sticky top-0 z-30 bg-white border-b border-slate-200 shadow-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-wrap items-center justify-between gap-3 py-3">
+        <!-- Brand Identity -->
+        <div class="flex items-center gap-3">
+          <div class="brand-mark w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-sm shrink-0">
+            <!-- Inline SVG Leaf & Fridge Icon -->
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v18M5 8h14a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2v-8a2 2 0 012-2zm7 0V3m0 0c3 0 6 2 6 5" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-lg sm:text-xl font-bold tracking-tight text-slate-900">EvdeİsrafYok</span>
+              <span id="demo-badge" class="hidden text-xs font-medium px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200">
+                Örnek / Demo Veri Aktif
+              </span>
+            </div>
+            <p class="text-xs text-slate-500">
+              Mutfağını düzenle, alışverişini planla, israfı azalt.
+            </p>
+          </div>
+        </div>
+
+        <!-- Active Anonymous Household & Period Controls -->
+        <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+          <div class="flex items-center gap-1.5 bg-slate-100 px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs">
+            <label for="global-household-select" class="text-slate-600 font-medium">Anonim Kod</label>
+            <select id="global-household-select" class="bg-transparent font-semibold text-slate-900 focus:outline-none cursor-pointer">
+              <option value="AİLE-01">AİLE-01</option>
+              <option value="AİLE-02">AİLE-02</option>
+              <option value="AİLE-03">AİLE-03</option>
+              <option value="AİLE-04">AİLE-04</option>
+              <option value="AİLE-05">AİLE-05</option>
+            </select>
+          </div>
+
+          <div class="flex items-center gap-1.5 bg-slate-100 px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs">
+            <label for="global-period-select" class="text-slate-600 font-medium">Dönem</label>
+            <select id="global-period-select" class="bg-transparent font-semibold text-slate-900 focus:outline-none cursor-pointer">
+              <option value="Uygulama Dönemi - 2 Hafta">Uygulama Dönemi - 2 Hafta</option>
+              <option value="Başlangıç Dönemi - 2 Hafta">Başlangıç Dönemi - 2 Hafta</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Module Tabs Navigation -->
+      <nav class="flex items-center gap-1 sm:gap-2 overflow-x-auto pb-2 pt-1 no-scrollbar" aria-label="Ana Modüller">
+        <button data-tab="inventory" aria-current="page" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition-colors bg-emerald-600 text-white">
+          Envanter
+        </button>
+        <button data-tab="consume-first" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition-colors text-slate-600 hover:bg-slate-100 flex items-center gap-1.5">
+          <span>Önce Tüket</span>
+          <span id="reminder-count-badge" class="px-1.5 py-0.5 text-[11px] font-semibold rounded-full bg-amber-100 text-amber-800">0</span>
+        </button>
+        <button data-tab="shopping" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition-colors text-slate-600 hover:bg-slate-100">
+          Alışveriş Listesi
+        </button>
+        <button data-tab="waste" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition-colors text-slate-600 hover:bg-slate-100">
+          Atık Kaydı
+        </button>
+        <button data-tab="analytics" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition-colors text-slate-600 hover:bg-slate-100">
+          Analizler
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Inline Notification Banner (replaces alert/confirm) -->
+  <div id="toast-container" class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 mt-4 hidden">
+    <div id="toast-box" class="flex items-center justify-between gap-3 px-4 py-3 rounded-xl border text-sm font-medium shadow-xs bg-emerald-50 border-emerald-200 text-emerald-900">
+      <span id="toast-message"></span>
+      <button type="button" id="toast-close" class="text-xs px-2 py-1 rounded-md hover:bg-black/5">Kapat</button>
+    </div>
+  </div>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- ========================================================= -->
+    <!-- 1. BUZDOLABI ENVANTERİ                                    -->
+    <!-- ========================================================= -->
+    <section id="view-inventory" class="module-view space-y-6">
+      <div class="welcome-panel grid grid-cols-1 lg:grid-cols-12 gap-6 items-center px-5 py-7 sm:px-8 sm:py-9">
+        <div class="lg:col-span-7 relative z-10">
+          <span class="inline-flex items-center gap-2 rounded-full border border-emerald-200/80 bg-white/70 px-3 py-1 text-[11px] font-semibold uppercase tracking-[.12em] text-emerald-800">
+            <span class="h-1.5 w-1.5 rounded-full bg-emerald-600"></span>
+            Daha düzenli bir mutfak
+          </span>
+          <h1 class="mt-4 max-w-2xl text-3xl font-bold leading-tight tracking-tight text-slate-900 sm:text-4xl">
+            Mutfağında ne var,<br class="hidden sm:block" /> kontrol sende.
+          </h1>
+          <p class="mt-3 max-w-xl text-sm leading-6 text-slate-600 sm:text-base">
+            Ürünlerini tek yerde takip et, önce tüketmen gerekenleri gör ve alışverişini daha bilinçli planla.
+          </p>
+          <div class="mt-6 flex flex-wrap items-center gap-3">
+            <a href="#inventory-form" class="inline-flex min-h-11 items-center justify-center rounded-xl bg-emerald-700 px-5 py-2.5 text-sm font-semibold text-white shadow-md transition hover:-translate-y-0.5 hover:bg-emerald-800">
+              Envanterime ürün ekle
+            </a>
+            <button type="button" data-tab="shopping" class="welcome-shopping-link inline-flex min-h-11 items-center justify-center rounded-xl border border-emerald-200 bg-white/80 px-5 py-2.5 text-sm font-semibold text-emerald-800 transition hover:-translate-y-0.5 hover:bg-white">
+              Alışveriş listeme git
+            </button>
+          </div>
+          <p class="mt-4 text-xs text-slate-500">Ücretsiz kullan • Hesap oluşturma gerekmez • Verilerin bu cihazda saklanır</p>
+        </div>
+        <div class="relative z-10 grid gap-2.5 lg:col-span-5">
+          <div class="welcome-step flex items-center gap-3 rounded-2xl p-3.5">
+            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-sm font-bold text-emerald-800">01</span>
+            <div>
+              <p class="text-sm font-semibold text-slate-900">Evindeki ürünleri ekle</p>
+              <p class="mt-0.5 text-xs text-slate-500">Miktarını ve tarihini kolayca kaydet.</p>
+            </div>
+          </div>
+          <div class="welcome-step flex items-center gap-3 rounded-2xl p-3.5">
+            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-sm font-bold text-amber-800">02</span>
+            <div>
+              <p class="text-sm font-semibold text-slate-900">Öncelik sırasını takip et</p>
+              <p class="mt-0.5 text-xs text-slate-500">Yakında tüketilecekleri gözden kaçırma.</p>
+            </div>
+          </div>
+          <div class="welcome-step flex items-center gap-3 rounded-2xl p-3.5">
+            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sky-100 text-sm font-bold text-sky-800">03</span>
+            <div>
+              <p class="text-sm font-semibold text-slate-900">İhtiyacın kadar alışveriş yap</p>
+              <p class="mt-0.5 text-xs text-slate-500">Evde olanları kontrol ederek planla.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Summary Strip -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs">
+          <p class="text-xs font-medium text-slate-500">Aktif Buzdolabı Ürünü</p>
+          <p id="stat-active-items" class="text-2xl font-bold text-slate-900 mt-1">0</p>
+          <p class="text-[11px] text-slate-400 mt-1">Kayıtlı envanter kalemi</p>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs">
+          <p class="text-xs font-medium text-slate-500">Öncelikli Tüketim</p>
+          <p id="stat-urgent-items" class="text-2xl font-bold text-amber-600 mt-1">0</p>
+          <p class="text-[11px] text-slate-400 mt-1">Bugün veya 2 gün içinde</p>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs">
+          <p class="text-xs font-medium text-slate-500">Tüketilen Ürün</p>
+          <p id="stat-consumed-items" class="text-2xl font-bold text-emerald-600 mt-1">0</p>
+          <p class="text-[11px] text-slate-400 mt-1">İsraf olmadan değerlendirildi</p>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs">
+          <p class="text-xs font-medium text-slate-500">Atığa Ayrılan Kalem</p>
+          <p id="stat-wasted-items" class="text-2xl font-bold text-rose-600 mt-1">0</p>
+          <p class="text-[11px] text-slate-400 mt-1">Atık kaydına aktarıldı</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Add Food Item Form -->
+        <div class="lg:col-span-4 bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs">
+          <h2 class="text-base font-semibold text-slate-900 mb-1">Yeni Gıda Ürünü Ekle</h2>
+          <p class="text-xs text-slate-500 mb-4">
+            Buzdolabına eklenen gıdaların miktarını ve hedef tüketim tarihini kaydedin.
+          </p>
+
+          <form id="inventory-form" class="space-y-3.5">
+            <div>
+              <label for="inv-name" class="block text-xs font-medium text-slate-700 mb-1">Gıda Adı</label>
+              <input id="inv-name" type="text" required placeholder="Örn. Süzme Yoğurt, Ispanak, Elma"
+                class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none" />
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="inv-quantity" class="block text-xs font-medium text-slate-700 mb-1">Miktar</label>
+                <input id="inv-quantity" type="text" required placeholder="Örn. 500 g, 1 demet, 4 adet"
+                  class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none" />
+              </div>
+              <div>
+                <label for="inv-category" class="block text-xs font-medium text-slate-700 mb-1">Kategori</label>
+                <select id="inv-category"
+                  class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none">
+                  <option value="Sebze">Sebze</option>
+                  <option value="Meyve">Meyve</option>
+                  <option value="Yeşillik">Yeşillik</option>
+                  <option value="Süt Ürünleri">Süt Ürünleri</option>
+                  <option value="Kalan Yemek">Kalan Yemek</option>
+                  <option value="Diğer">Diğer</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="inv-added-date" class="block text-xs font-medium text-slate-700 mb-1">Eklenme Tarihi</label>
+                <input id="inv-added-date" type="date" required
+                  class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none" />
+              </div>
+              <div>
+                <label for="inv-target-date" class="block text-xs font-medium text-slate-700 mb-1">Hedef Tüketim Tarihi</label>
+                <input id="inv-target-date" type="date" required
+                  class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none" />
+              </div>
+            </div>
+
+            <div>
+              <label for="inv-weight-grams" class="block text-xs font-medium text-slate-700 mb-1">
+                Tahmini / Tartım Ağırlığı (gram, atık kaydı için)
+              </label>
+              <input id="inv-weight-grams" type="number" min="10" max="50000" value="250"
+                class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none" />
+            </div>
+
+            <button type="submit"
+              class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-xs transition-colors cursor-pointer">
+              Envantere Ekle
+            </button>
+          </form>
+        </div>
+
+        <!-- Inventory Filter & List -->
+        <div class="lg:col-span-8 bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base font-semibold text-slate-900">Mevcut Buzdolabı Envanteri</h2>
+              <p class="text-xs text-slate-500">Ürünleri arayın, kategoriye göre filtreleyin veya durumunu güncelleyin.</p>
+            </div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <input id="inv-search" type="search" placeholder="Ürün adı ara..."
+                class="px-3 py-1.5 text-sm rounded-xl border border-slate-300 focus:border-emerald-500 outline-none w-full sm:w-44" />
+              <select id="inv-filter-category"
+                class="px-3 py-1.5 text-sm rounded-xl border border-slate-300 bg-white focus:border-emerald-500 outline-none">
+                <option value="ALL">Tüm Kategoriler</option>
+                <option value="Sebze">Sebze</option>
+                <option value="Meyve">Meyve</option>
+                <option value="Yeşillik">Yeşillik</option>
+                <option value="Süt Ürünleri">Süt Ürünleri</option>
+                <option value="Kalan Yemek">Kalan Yemek</option>
+                <option value="Diğer">Diğer</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Active Inventory Cards/List -->
+          <div id="inventory-list" class="space-y-3"></div>
+
+          <!-- Waste Transfer Modal / Inline Drawer when marking item wasted -->
+          <div id="waste-transfer-panel" class="hidden p-4 rounded-2xl bg-rose-50 border border-rose-200 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-semibold text-rose-900">
+                Atık Kaydına Aktar: <span id="waste-transfer-item-name" class="underline"></span>
+              </h3>
+              <button type="button" id="waste-transfer-cancel" class="text-xs font-medium text-rose-700 hover:underline cursor-pointer">
+                Vazgeç
+              </button>
+            </div>
+            <p class="text-xs text-rose-800">
+              TÜBİTAK veri toplama kurallarına uygun olarak atılan gıdanın gram cinsinden ağırlığını ve nedenini girin.
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label for="transfer-grams" class="block text-xs font-medium text-rose-900 mb-1">Atık Ağırlığı (g)</label>
+                <input id="transfer-grams" type="number" min="1" max="50000" required
+                  class="w-full px-3 py-1.5 text-sm rounded-xl border border-rose-300 bg-white outline-none" />
+              </div>
+              <div>
+                <label for="transfer-reason" class="block text-xs font-medium text-rose-900 mb-1">Atık Nedeni</label>
+                <select id="transfer-reason" class="w-full px-3 py-1.5 text-sm rounded-xl border border-rose-300 bg-white outline-none">
+                  <option value="Tüketim tarihi geçti">Tüketim tarihi geçti</option>
+                  <option value="Bozulma / koku / küf oluştu">Bozulma / koku / küf oluştu</option>
+                  <option value="Fazla porsiyon / kalan yemek">Fazla porsiyon / kalan yemek</option>
+                  <option value="Saklama koşulu uygunsuzluğu">Saklama koşulu uygunsuzluğu</option>
+                </select>
+              </div>
+              <div class="flex items-end">
+                <button type="button" id="waste-transfer-confirm"
+                  class="w-full py-2 px-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition-colors cursor-pointer">
+                  Atık Olarak Kaydet
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Completed / Consumed / Wasted History Accordion-like strip -->
+          <div class="pt-3 border-t border-slate-100">
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">
+              Son İşlem Geçmişi (Tüketilen ve Atığa Ayrılan Ürünler)
+            </h3>
+            <div id="inventory-history-list" class="space-y-1.5 text-xs text-slate-600"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 2. ÖNCE TÜKET LİSTESİ & HATIRLATMALAR                      -->
+    <!-- ========================================================= -->
+    <section id="view-consume-first" class="module-view hidden space-y-6">
+      <div class="section-intro">
+        <p class="text-xs font-semibold uppercase tracking-[.16em] text-emerald-700">Günlük mutfak rutini</p>
+        <h1 class="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Önce tüket, tazeliği koru.</h1>
+        <p class="mt-2 max-w-2xl text-sm leading-6 text-slate-600">Ürünlerini hedef tüketim tarihine göre sırala ve hatırlatma kontrolünü kolayca kaydet.</p>
+      </div>
+      <!-- Mandatory Food Safety Disclaimer Banner -->
+      <div class="p-4 sm:p-5 rounded-2xl bg-amber-50 border border-amber-300 text-amber-950 shadow-2xs">
+        <div class="flex items-start gap-3">
+          <svg class="w-5 h-5 text-amber-700 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M5.07 19h13.86c1.54 0 2.5-1.67 1.73-3L13.73 4c-.77-1.33-2.69-1.33-3.46 0L3.34 16c-.77 1.33.19 3 1.73 3z" />
+          </svg>
+          <div class="space-y-1">
+            <h2 class="text-sm font-bold text-amber-900">Gıda Güvenliği ve Hatırlatma Uyarısı</h2>
+            <p class="text-xs sm:text-sm leading-relaxed text-amber-900">
+              Hedef tüketim tarihi yalnızca planlama ve hatırlatma amacı taşır; <strong>gıda güvenliğinin kesin göstergesi değildir</strong>.
+              Görünüşü, kokusu veya yapısı bozulmuş ya da güvenliğinden şüphe duyulan gıdalar <strong>kesinlikle tüketilmemeli</strong> ve hijyen kurallarına uygun biçimde değerlendirilmelidir.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Reminder Action & Priority List -->
+      <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-2xs space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+          <div>
+            <h2 class="text-base sm:text-lg font-semibold text-slate-900">Önce Tüket Öncelik Sırası</h2>
+            <p class="text-xs text-slate-500">
+              Hedef tüketim tarihine kalan güne göre otomatik sıralanır. Hatırlatma kullanım kayıtları araştırma verisine işlenir.
+            </p>
+          </div>
+          <button type="button" id="log-reminder-check-btn"
+            class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-2xs transition-colors cursor-pointer self-start sm:self-auto">
+            Önce Tüket Hatırlatmasını Kontrol Et ve Kaydet
+          </button>
+        </div>
+
+        <div id="consume-first-list" class="space-y-3"></div>
+
+        <div class="pt-3 border-t border-slate-100">
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">
+            Son Hatırlatma Etkileşim Kayıtları
+          </h3>
+          <div id="reminder-logs-list" class="space-y-1.5 text-xs text-slate-600"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 3. HAFTALIK ALIŞVERİŞ PLANI & TEKRAR SATIN ALMA UYARISI    -->
+    <!-- ========================================================= -->
+    <section id="view-shopping" class="module-view hidden space-y-6">
+      <div class="section-intro">
+        <p class="text-xs font-semibold uppercase tracking-[.16em] text-emerald-700">Daha bilinçli alışveriş</p>
+        <h1 class="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Alışverişini kolayca planla.</h1>
+        <p class="mt-2 max-w-2xl text-sm leading-6 text-slate-600">İhtiyaçlarını listele, evde bulunan ürünler için hatırlatma al ve alışverişini tamamladıkça işaretle.</p>
+      </div>
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Add to Weekly Shopping Plan -->
+        <div class="lg:col-span-5 bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs space-y-4">
+          <div>
+            <h2 class="text-base font-semibold text-slate-900">Haftalık Alışveriş Listesine Ürün Ekle</h2>
+            <p class="text-xs text-slate-500 mt-0.5">
+              Eklenen ürün mevcut buzdolabı envanteriyle karşılaştırılır; evde zaten varsa tekrar satın alma uyarısı gösterilir.
+            </p>
+          </div>
+
+          <form id="shopping-form" class="space-y-3.5">
+            <div>
+              <label for="shop-name" class="block text-xs font-medium text-slate-700 mb-1">Alınacak Ürün Adı</label>
+              <input id="shop-name" type="text" required placeholder="Örn. Süzme Yoğurt, Domates, Yumurta"
+                class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none" />
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="shop-quantity" class="block text-xs font-medium text-slate-700 mb-1">Planlanan Miktar</label>
+                <input id="shop-quantity" type="text" required placeholder="Örn. 1 kg, 6 adet"
+                  class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none" />
+              </div>
+              <div>
+                <label for="shop-category" class="block text-xs font-medium text-slate-700 mb-1">Kategori</label>
+                <select id="shop-category"
+                  class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none">
+                  <option value="Sebze">Sebze</option>
+                  <option value="Meyve">Meyve</option>
+                  <option value="Yeşillik">Yeşillik</option>
+                  <option value="Süt Ürünleri">Süt Ürünleri</option>
+                  <option value="Kalan Yemek">Kalan Yemek</option>
+                  <option value="Diğer">Diğer</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Dynamic Rebuy Warning Box -->
+            <div id="rebuy-alert-box" class="hidden p-3.5 rounded-xl bg-amber-50 border border-amber-300 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-amber-200 text-amber-950">
+                  Evde Mevcut - Tekrar Satın Alma Uyarısı
+                </span>
+              </div>
+              <p id="rebuy-alert-detail" class="text-xs text-amber-900 leading-relaxed"></p>
+              <div class="flex items-center gap-2 pt-1">
+                <button type="button" id="rebuy-confirm-btn"
+                  class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold cursor-pointer">
+                  Yine de Listeye Ekle (Tekrar Alım Kaydet)
+                </button>
+                <button type="button" id="rebuy-skip-btn"
+                  class="px-3 py-1.5 rounded-lg bg-white border border-amber-300 hover:bg-amber-100 text-amber-900 text-xs font-semibold cursor-pointer">
+                  Vazgeç / Listeye Alma
+                </button>
+              </div>
+            </div>
+
+            <button type="submit" id="shop-submit-btn"
+              class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-2xs transition-colors cursor-pointer">
+              Alışveriş Listesine Ekle
+            </button>
+          </form>
+        </div>
+
+        <!-- Weekly Shopping List & Rebuy Log -->
+        <div class="lg:col-span-7 space-y-6">
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 class="text-base font-semibold text-slate-900">Haftalık Alışveriş Planı</h2>
+                <p class="text-xs text-slate-500">Alışveriş sırasında tamamlanan ürünleri işaretleyebilir veya listeden çıkarabilirsiniz.</p>
+              </div>
+              <span id="shopping-count-badge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">
+                0 ürün
+              </span>
+            </div>
+
+            <div id="shopping-list-container" class="space-y-2.5"></div>
+          </div>
+
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-semibold text-slate-900">Tekrar Satın Alma Uyarı ve Kayıt Günlüğü</h3>
+              <span id="rebuy-total-badge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
+                0 kayıt
+              </span>
+            </div>
+            <p class="text-xs text-slate-500">
+              Evde mevcut ürün için verilen uyarılar ve kullanıcının kararı (onaylanan tekrar alım veya vazgeçilen alım) burada izlenir.
+            </p>
+            <div id="rebuy-log-list" class="space-y-2 text-xs"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 4. GIDA ATIĞI KAYDI                                       -->
+    <!-- ========================================================= -->
+    <section id="view-waste" class="module-view hidden space-y-6">
+      <div class="section-intro">
+        <p class="text-xs font-semibold uppercase tracking-[.16em] text-rose-700">Farkındalık ve takip</p>
+        <h1 class="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Gıda atığını kayıt altında tut.</h1>
+        <p class="mt-2 max-w-2xl text-sm leading-6 text-slate-600">Atık miktarını ve nedenini kaydederek alışkanlıklarını daha iyi anlayabilirsin.</p>
+      </div>
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Waste Entry Form -->
+        <div class="lg:col-span-4 bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs space-y-4">
+          <div>
+            <h2 class="text-base font-semibold text-slate-900">Gıda Atığı Kaydı Oluştur</h2>
+            <p class="text-xs text-slate-500 mt-0.5">
+              Başlangıç dönemi (2 hafta) ve uygulama dönemi (2 hafta) ölçümlerini ayrı ayrı kaydedin.
+            </p>
+          </div>
+
+          <form id="waste-form" class="space-y-3.5">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="waste-household" class="block text-xs font-medium text-slate-700 mb-1">Anonim Aile Kodu</label>
+                <select id="waste-household" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white outline-none">
+                  <option value="AİLE-01">AİLE-01</option>
+                  <option value="AİLE-02">AİLE-02</option>
+                  <option value="AİLE-03">AİLE-03</option>
+                  <option value="AİLE-04">AİLE-04</option>
+                  <option value="AİLE-05">AİLE-05</option>
+                </select>
+              </div>
+              <div>
+                <label for="waste-period" class="block text-xs font-medium text-slate-700 mb-1">Araştırma Dönemi</label>
+                <select id="waste-period" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white outline-none">
+                  <option value="Başlangıç Dönemi - 2 Hafta">Başlangıç Dönemi - 2 Hafta</option>
+                  <option value="Uygulama Dönemi - 2 Hafta">Uygulama Dönemi - 2 Hafta</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="waste-category" class="block text-xs font-medium text-slate-700 mb-1">Gıda Kategorisi</label>
+                <select id="waste-category" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white outline-none">
+                  <option value="Sebze">Sebze</option>
+                  <option value="Meyve">Meyve</option>
+                  <option value="Yeşillik">Yeşillik</option>
+                  <option value="Süt Ürünleri">Süt Ürünleri</option>
+                  <option value="Kalan Yemek">Kalan Yemek</option>
+                  <option value="Diğer">Diğer</option>
+                </select>
+              </div>
+              <div>
+                <label for="waste-grams" class="block text-xs font-medium text-slate-700 mb-1">Ağırlık (gram)</label>
+                <input id="waste-grams" type="number" min="1" max="50000" required placeholder="Örn. 180"
+                  class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:border-emerald-500 outline-none" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="waste-date" class="block text-xs font-medium text-slate-700 mb-1">Tarih</label>
+                <input id="waste-date" type="date" required
+                  class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:border-emerald-500 outline-none" />
+              </div>
+              <div>
+                <label for="waste-reason" class="block text-xs font-medium text-slate-700 mb-1">Atık Nedeni</label>
+                <select id="waste-reason" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white outline-none">
+                  <option value="Tüketim tarihi geçti">Tüketim tarihi geçti</option>
+                  <option value="Bozulma / koku / küf oluştu">Bozulma / koku / küf oluştu</option>
+                  <option value="Fazla porsiyon / kalan yemek">Fazla porsiyon / kalan yemek</option>
+                  <option value="Evde unutuldu / tekrar alındı">Evde unutuldu / tekrar alındı</option>
+                  <option value="Diğer">Diğer</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label for="waste-note" class="block text-xs font-medium text-slate-700 mb-1">Kısa Açıklama (İsteğe Bağlı)</label>
+              <input id="waste-note" type="text" placeholder="Örn. Buzdolabının arka rafında kalmış marul"
+                class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 focus:border-emerald-500 outline-none" />
+            </div>
+
+            <button type="submit"
+              class="w-full py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold shadow-2xs transition-colors cursor-pointer">
+              Atık Kaydını Ekle
+            </button>
+          </form>
+        </div>
+
+        <!-- Waste Records Table -->
+        <div class="lg:col-span-8 bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base font-semibold text-slate-900">Kayıtlı Gıda Atıkları</h2>
+              <p class="text-xs text-slate-500">Kişisel kimlik veya adres bilgisi tutulmadan anonim kodlarla listelenir.</p>
+            </div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <select id="waste-filter-period" class="px-3 py-1.5 text-xs rounded-xl border border-slate-300 bg-white outline-none">
+                <option value="ALL">Tüm Dönemler</option>
+                <option value="Başlangıç Dönemi - 2 Hafta">Başlangıç Dönemi - 2 Hafta</option>
+                <option value="Uygulama Dönemi - 2 Hafta">Uygulama Dönemi - 2 Hafta</option>
+              </select>
+              <select id="waste-filter-household" class="px-3 py-1.5 text-xs rounded-xl border border-slate-300 bg-white outline-none">
+                <option value="ALL">Tüm Aileler</option>
+                <option value="AİLE-01">AİLE-01</option>
+                <option value="AİLE-02">AİLE-02</option>
+                <option value="AİLE-03">AİLE-03</option>
+                <option value="AİLE-04">AİLE-04</option>
+                <option value="AİLE-05">AİLE-05</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="table-scroll overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="border-b border-slate-200 text-slate-500 text-xs">
+                  <th class="py-2.5 px-2.5 font-semibold">Tarih</th>
+                  <th class="py-2.5 px-2.5 font-semibold">Aile Kodu</th>
+                  <th class="py-2.5 px-2.5 font-semibold">Dönem</th>
+                  <th class="py-2.5 px-2.5 font-semibold">Kategori</th>
+                  <th class="py-2.5 px-2.5 font-semibold text-right">Miktar (g)</th>
+                  <th class="py-2.5 px-2.5 font-semibold">Neden</th>
+                  <th class="py-2.5 px-2.5 font-semibold text-right">İşlem</th>
+                </tr>
+              </thead>
+              <tbody id="waste-table-body" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 5. ARAŞTIRMA PANELİ & GRAFİKLER                           -->
+    <!-- ========================================================= -->
+    <section id="view-analytics" class="module-view hidden space-y-6">
+      <div class="section-intro">
+        <p class="text-xs font-semibold uppercase tracking-[.16em] text-emerald-700">Verilerinden içgörü çıkar</p>
+        <h1 class="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Mutfak alışkanlıklarına göz at.</h1>
+        <p class="mt-2 max-w-2xl text-sm leading-6 text-slate-600">Kayıtlarını karşılaştır, kategorilere göre incele veya CSV olarak dışa aktar.</p>
+      </div>
+      <!-- Top Control & Data Management Bar -->
+      <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-2xs flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h2 class="text-base sm:text-lg font-semibold text-slate-900">Araştırma Analiz ve Karşılaştırma Paneli</h2>
+            <span id="analytics-data-mode-pill" class="text-xs font-medium px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700">
+              Boş / Mevcut Yerel Veri
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 mt-0.5">
+            Başlangıç dönemi (2 hafta) ve uygulama dönemi (2 hafta) atık ağırlıklarını, aile ortalamalarını ve tekrar satın alma verilerini inceleyin.
+          </p>
+        </div>
+
+        <div class="flex items-center gap-2 flex-wrap">
+          <button type="button" id="toggle-sample-data-btn"
+            class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-colors cursor-pointer">
+            Örnek Veri Yükle
+          </button>
+          <button type="button" id="clear-all-data-btn"
+            class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-rose-50 hover:text-rose-700 text-slate-700 border border-slate-200 text-xs font-semibold transition-colors cursor-pointer">
+            Verileri Temizle
+          </button>
+          <button type="button" id="export-csv-btn"
+            class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 text-xs font-semibold transition-colors cursor-pointer">
+            CSV Dışa Aktar
+          </button>
+          <label for="import-csv-input"
+            class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 text-xs font-semibold transition-colors cursor-pointer">
+            CSV İçe Aktar
+            <input id="import-csv-input" type="file" accept=".csv,text/csv" class="hidden" />
+          </label>
+        </div>
+      </div>
+
+      <!-- KPI Metric Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs">
+          <p class="text-xs font-medium text-slate-500">Başlangıç Dönemi Toplam Atık</p>
+          <p id="kpi-baseline-total" class="text-2xl font-bold text-slate-900 mt-1">0 g</p>
+          <p id="kpi-baseline-avg" class="text-xs text-slate-500 mt-1">Aile ortalaması: 0 g</p>
+        </div>
+
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs">
+          <p class="text-xs font-medium text-slate-500">Uygulama Dönemi Toplam Atık</p>
+          <p id="kpi-app-total" class="text-2xl font-bold text-emerald-700 mt-1">0 g</p>
+          <p id="kpi-app-avg" class="text-xs text-slate-500 mt-1">Aile ortalaması: 0 g</p>
+        </div>
+
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs">
+          <p class="text-xs font-medium text-slate-500">Dönemsel Atık Farkı</p>
+          <p id="kpi-diff-grams" class="text-2xl font-bold text-slate-900 mt-1">0 g</p>
+          <p id="kpi-diff-desc" class="text-xs text-slate-500 mt-1">Ölçüm bekleniyor</p>
+        </div>
+
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-2xs">
+          <p class="text-xs font-medium text-slate-500">Tekrar Satın Alma Uyarısı / Kaydı</p>
+          <p id="kpi-rebuy-count" class="text-2xl font-bold text-amber-600 mt-1">0</p>
+          <p id="kpi-reminder-count" class="text-xs text-slate-500 mt-1">Hatırlatma kontrolü: 0</p>
+        </div>
+      </div>
+
+      <!-- Charts Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs">
+          <h3 class="text-sm font-semibold text-slate-900 mb-1">Dönemlere Göre Toplam Gıda Atığı (gram)</h3>
+          <p class="text-xs text-slate-500 mb-4">Başlangıç dönemi (2 hafta) ve uygulama dönemi (2 hafta) karşılaştırması</p>
+          <div class="h-64 relative">
+            <canvas id="chart-period-comparison"></canvas>
+          </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs">
+          <h3 class="text-sm font-semibold text-slate-900 mb-1">Gıda Kategorilerine Göre Atık Dağılımı (gram)</h3>
+          <p class="text-xs text-slate-500 mb-4">Sebze, meyve, yeşillik, süt ürünleri, kalan yemek ve diğer kategoriler</p>
+          <div class="h-64 relative">
+            <canvas id="chart-category-breakdown"></canvas>
+          </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs lg:col-span-2">
+          <h3 class="text-sm font-semibold text-slate-900 mb-1">Anonim Aile Bazında Dönemsel Atık Değişimi (gram)</h3>
+          <p class="text-xs text-slate-500 mb-4">Her katılımcı ailenin başlangıç ve uygulama dönemlerindeki toplam atık ağırlığı</p>
+          <div class="h-72 relative">
+            <canvas id="chart-household-comparison"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Summary Tables -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs">
+          <h3 class="text-sm font-semibold text-slate-900 mb-3">Aile Bazlı Özet Tablosu</h3>
+          <div class="table-scroll overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="border-b border-slate-200 text-slate-500 text-xs">
+                  <th class="py-2 px-2 font-semibold">Anonim Kod</th>
+                  <th class="py-2 px-2 font-semibold text-right">Başlangıç (g)</th>
+                  <th class="py-2 px-2 font-semibold text-right">Uygulama (g)</th>
+                  <th class="py-2 px-2 font-semibold text-right">Fark (g)</th>
+                </tr>
+              </thead>
+              <tbody id="summary-household-tbody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs">
+          <h3 class="text-sm font-semibold text-slate-900 mb-3">Kategori Bazlı Atık Tablosu</h3>
+          <div class="table-scroll overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="border-b border-slate-200 text-slate-500 text-xs">
+                  <th class="py-2 px-2 font-semibold">Kategori</th>
+                  <th class="py-2 px-2 font-semibold text-right">Başlangıç (g)</th>
+                  <th class="py-2 px-2 font-semibold text-right">Uygulama (g)</th>
+                  <th class="py-2 px-2 font-semibold text-right">Toplam (g)</th>
+                </tr>
+              </thead>
+              <tbody id="summary-category-tbody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Clean Footer -->
+  <footer class="bg-white border-t border-slate-200 py-4 mt-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <span>EvdeİsrafYok – Dijital Buzdolabı Envanteri ve Alışveriş Planlama Platformu</span>
+      <span>Veriler tarayıcı yerel belleğinde (localStorage) anonim kodlarla saklanır.</span>
+    </div>
+  </footer>
+
+  <!-- ============================================================= -->
+  <!-- APPLICATION JAVASCRIPT                                        -->
+  <!-- ============================================================= -->
+  <script>
+    (function () {
+      'use strict';
+
+      // Storage Keys
+      const STORAGE_KEYS = {
+        INVENTORY: 'evdeisrafyok_inventory_v1',
+        SHOPPING: 'evdeisrafyok_shopping_v1',
+        REBUY_LOGS: 'evdeisrafyok_rebuy_logs_v1',
+        REMINDER_LOGS: 'evdeisrafyok_reminder_logs_v1',
+        WASTE: 'evdeisrafyok_waste_v1',
+        IS_DEMO: 'evdeisrafyok_is_demo_v1',
+        HOUSEHOLD: 'evdeisrafyok_household_v1',
+        PERIOD: 'evdeisrafyok_period_v1'
+      };
+
+      const CATEGORIES = ['Sebze', 'Meyve', 'Yeşillik', 'Süt Ürünleri', 'Kalan Yemek', 'Diğer'];
+      const HOUSEHOLDS = ['AİLE-01', 'AİLE-02', 'AİLE-03', 'AİLE-04', 'AİLE-05'];
+
+      // Helper: Today's date string in YYYY-MM-DD
+      function getTodayStr(offsetDays = 0) {
+        const d = new Date();
+        d.setHours(12, 0, 0, 0);
+        d.setDate(d.getDate() + offsetDays);
+        return d.toISOString().slice(0, 10);
+      }
+
+      // Helper: Days remaining between today and targetDateStr
+      function getDaysUntil(targetDateStr) {
+        if (!targetDateStr) return 999;
+        const today = new Date();
+        today.setHours(12, 0, 0, 0);
+        const target = new Date(targetDateStr + 'T12:00:00');
+        const diffMs = target.getTime() - today.getTime();
+        return Math.round(diffMs / (1000 * 60 * 60 * 24));
+      }
+
+      // Helper: Normalize Turkish strings for matching
+      function normalizeText(str) {
+        return (str || '')
+          .toLocaleLowerCase('tr')
+          .trim()
+          .replace(/\s+/g, ' ');
+      }
+
+      // Safe localStorage wrapper
+      function loadState(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          if (!raw) return fallback;
+          return JSON.parse(raw);
+        } catch (err) {
+          console.error('Veri okuma hatası:', key, err);
+          return fallback;
+        }
+      }
+
+      function saveState(key, value) {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+        } catch (err) {
+          console.error('Veri kaydetme hatası:', key, err);
+        }
+      }
+
+      // Application State
+      let state = {
+        inventory: loadState(STORAGE_KEYS.INVENTORY, []),
+        shopping: loadState(STORAGE_KEYS.SHOPPING, []),
+        rebuyLogs: loadState(STORAGE_KEYS.REBUY_LOGS, []),
+        reminderLogs: loadState(STORAGE_KEYS.REMINDER_LOGS, []),
+        waste: loadState(STORAGE_KEYS.WASTE, []),
+        isDemo: loadState(STORAGE_KEYS.IS_DEMO, false),
+        activeHousehold: loadState(STORAGE_KEYS.HOUSEHOLD, 'AİLE-01'),
+        activePeriod: loadState(STORAGE_KEYS.PERIOD, 'Uygulama Dönemi - 2 Hafta'),
+        activeTab: 'inventory',
+        pendingWasteItemId: null,
+        pendingRebuyItem: null
+      };
+
+      // Toast notification helper (never uses alert())
+      let toastTimeout = null;
+      function showToast(message, type = 'success') {
+        const container = document.getElementById('toast-container');
+        const box = document.getElementById('toast-box');
+        const msgEl = document.getElementById('toast-message');
+        if (!container || !box || !msgEl) return;
+
+        msgEl.textContent = message;
+        box.className = 'flex items-center justify-between gap-3 px-4 py-3 rounded-xl border text-sm font-medium shadow-xs ';
+        if (type === 'error') {
+          box.className += 'bg-rose-50 border-rose-200 text-rose-900';
+        } else if (type === 'warning') {
+          box.className += 'bg-amber-50 border-amber-200 text-amber-950';
+        } else {
+          box.className += 'bg-emerald-50 border-emerald-200 text-emerald-900';
+        }
+
+        container.classList.remove('hidden');
+        if (toastTimeout) clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => {
+          container.classList.add('hidden');
+        }, 4200);
+      }
+
+      document.getElementById('toast-close').addEventListener('click', () => {
+        document.getElementById('toast-container').classList.add('hidden');
+      });
+
+      // Persist all core collections
+      function persistAll() {
+        saveState(STORAGE_KEYS.INVENTORY, state.inventory);
+        saveState(STORAGE_KEYS.SHOPPING, state.shopping);
+        saveState(STORAGE_KEYS.REBUY_LOGS, state.rebuyLogs);
+        saveState(STORAGE_KEYS.REMINDER_LOGS, state.reminderLogs);
+        saveState(STORAGE_KEYS.WASTE, state.waste);
+        saveState(STORAGE_KEYS.IS_DEMO, state.isDemo);
+        saveState(STORAGE_KEYS.HOUSEHOLD, state.activeHousehold);
+        saveState(STORAGE_KEYS.PERIOD, state.activePeriod);
+      }
+
+      // Sample / Demo Dataset (clearly labeled as sample data)
+      function getSampleData() {
+        return {
+          inventory: [
+            {
+              id: 'inv-demo-1',
+              name: 'Süzme Yoğurt',
+              quantity: '450 g',
+              category: 'Süt Ürünleri',
+              addedDate: getTodayStr(-4),
+              targetDate: getTodayStr(0),
+              estimatedGrams: 450,
+              status: 'active',
+              updatedAt: getTodayStr(0)
+            },
+            {
+              id: 'inv-demo-2',
+              name: 'Ispanak',
+              quantity: '1 demet',
+              category: 'Yeşillik',
+              addedDate: getTodayStr(-3),
+              targetDate: getTodayStr(1),
+              estimatedGrams: 260,
+              status: 'active',
+              updatedAt: getTodayStr(-3)
+            },
+            {
+              id: 'inv-demo-3',
+              name: 'Kalan Mercimek Çorbası',
+              quantity: '2 kase',
+              category: 'Kalan Yemek',
+              addedDate: getTodayStr(-2),
+              targetDate: getTodayStr(1),
+              estimatedGrams: 380,
+              status: 'active',
+              updatedAt: getTodayStr(-2)
+            },
+            {
+              id: 'inv-demo-4',
+              name: 'Domates',
+              quantity: '5 adet',
+              category: 'Sebze',
+              addedDate: getTodayStr(-2),
+              targetDate: getTodayStr(4),
+              estimatedGrams: 550,
+              status: 'active',
+              updatedAt: getTodayStr(-2)
+            },
+            {
+              id: 'inv-demo-5',
+              name: 'Elma',
+              quantity: '6 adet',
+              category: 'Meyve',
+              addedDate: getTodayStr(-5),
+              targetDate: getTodayStr(6),
+              estimatedGrams: 720,
+              status: 'active',
+              updatedAt: getTodayStr(-5)
+            },
+            {
+              id: 'inv-demo-6',
+              name: 'Beyaz Peynir',
+              quantity: '300 g',
+              category: 'Süt Ürünleri',
+              addedDate: getTodayStr(-6),
+              targetDate: getTodayStr(-1),
+              estimatedGrams: 120,
+              status: 'active',
+              updatedAt: getTodayStr(-6)
+            },
+            {
+              id: 'inv-demo-7',
+              name: 'Salatalık',
+              quantity: '3 adet',
+              category: 'Sebze',
+              addedDate: getTodayStr(-4),
+              targetDate: getTodayStr(2),
+              estimatedGrams: 300,
+              status: 'consumed',
+              updatedAt: getTodayStr(-1)
+            }
+          ],
+          shopping: [
+            {
+              id: 'shop-demo-1',
+              name: 'Yumurta',
+              quantity: '10 adet',
+              category: 'Süt Ürünleri',
+              hadRebuyAlert: false,
+              rebuyDecision: null,
+              checked: false
+            },
+            {
+              id: 'shop-demo-2',
+              name: 'Domates',
+              quantity: '1 kg',
+              category: 'Sebze',
+              hadRebuyAlert: true,
+              rebuyDecision: 'Onaylandı (Tekrar Alım)',
+              checked: false
+            },
+            {
+              id: 'shop-demo-3',
+              name: 'Tam Buğday Ekmek',
+              quantity: '1 adet',
+              category: 'Diğer',
+              hadRebuyAlert: false,
+              rebuyDecision: null,
+              checked: true
+            }
+          ],
+          rebuyLogs: [
+            {
+              id: 'rebuy-demo-1',
+              itemName: 'Süzme Yoğurt',
+              matchedInventoryName: 'Süzme Yoğurt (450 g)',
+              decision: 'Vazgeçildi (Evdeki Stok Kullanılacak)',
+              date: getTodayStr(-1)
+            },
+            {
+              id: 'rebuy-demo-2',
+              itemName: 'Domates',
+              matchedInventoryName: 'Domates (5 adet)',
+              decision: 'Onaylandı (Tekrar Alım)',
+              date: getTodayStr(0)
+            }
+          ],
+          reminderLogs: [
+            {
+              id: 'rem-demo-1',
+              date: getTodayStr(-1),
+              household: 'AİLE-01',
+              urgentCount: 2,
+              note: 'Önce tüket listesindeki süt ürünü ve yeşillik önceliklendirildi.'
+            },
+            {
+              id: 'rem-demo-2',
+              date: getTodayStr(0),
+              household: 'AİLE-01',
+              urgentCount: 3,
+              note: 'Günlük hatırlatma kontrolü gerçekleştirildi.'
+            }
+          ],
+          waste: [
+            // Başlangıç Dönemi - 2 Hafta (Örnek veri)
+            { id: 'w-1', household: 'AİLE-01', period: 'Başlangıç Dönemi - 2 Hafta', category: 'Yeşillik', grams: 340, date: getTodayStr(-18), reason: 'Bozulma / koku / küf oluştu', note: 'Maydanoz ve roka (Örnek veri)' },
+            { id: 'w-2', household: 'AİLE-01', period: 'Başlangıç Dönemi - 2 Hafta', category: 'Süt Ürünleri', grams: 280, date: getTodayStr(-15), reason: 'Tüketim tarihi geçti', note: 'Açık yoğurt (Örnek veri)' },
+            { id: 'w-3', household: 'AİLE-02', period: 'Başlangıç Dönemi - 2 Hafta', category: 'Sebze', grams: 460, date: getTodayStr(-17), reason: 'Evde unutuldu / tekrar alındı', note: 'Dolapta unutulan kabak (Örnek veri)' },
+            { id: 'w-4', household: 'AİLE-02', period: 'Başlangıç Dönemi - 2 Hafta', category: 'Kalan Yemek', grams: 390, date: getTodayStr(-14), reason: 'Fazla porsiyon / kalan yemek', note: 'Akşam yemeği artığı (Örnek veri)' },
+            { id: 'w-5', household: 'AİLE-03', period: 'Başlangıç Dönemi - 2 Hafta', category: 'Meyve', grams: 310, date: getTodayStr(-16), reason: 'Bozulma / koku / küf oluştu', note: 'Yumuşamış mandalina (Örnek veri)' },
+            { id: 'w-6', household: 'AİLE-04', period: 'Başlangıç Dönemi - 2 Hafta', category: 'Sebze', grams: 520, date: getTodayStr(-15), reason: 'Tüketim tarihi geçti', note: 'Biber ve patlıcan (Örnek veri)' },
+
+            // Uygulama Dönemi - 2 Hafta (Örnek veri)
+            { id: 'w-7', household: 'AİLE-01', period: 'Uygulama Dönemi - 2 Hafta', category: 'Yeşillik', grams: 120, date: getTodayStr(-5), reason: 'Tüketim tarihi geçti', note: 'Azalan yeşillik atığı (Örnek veri)' },
+            { id: 'w-8', household: 'AİLE-01', period: 'Uygulama Dönemi - 2 Hafta', category: 'Süt Ürünleri', grams: 90, date: getTodayStr(-2), reason: 'Fazla porsiyon / kalan yemek', note: 'Kase dibi yoğurt (Örnek veri)' },
+            { id: 'w-9', household: 'AİLE-02', period: 'Uygulama Dönemi - 2 Hafta', category: 'Sebze', grams: 190, date: getTodayStr(-4), reason: 'Bozulma / koku / küf oluştu', note: 'Tek parça domates (Örnek veri)' },
+            { id: 'w-10', household: 'AİLE-02', period: 'Uygulama Dönemi - 2 Hafta', category: 'Kalan Yemek', grams: 160, date: getTodayStr(-1), reason: 'Fazla porsiyon / kalan yemek', note: 'Önce tüket listesi sonrası azalan porsiyon (Örnek veri)' },
+            { id: 'w-11', household: 'AİLE-03', period: 'Uygulama Dönemi - 2 Hafta', category: 'Meyve', grams: 140, date: getTodayStr(-3), reason: 'Bozulma / koku / küf oluştu', note: 'Örnek veri' },
+            { id: 'w-12', household: 'AİLE-04', period: 'Uygulama Dönemi - 2 Hafta', category: 'Sebze', grams: 210, date: getTodayStr(-2), reason: 'Tüketim tarihi geçti', note: 'Örnek veri' }
+          ]
+        };
+      }
+
+      // Initialize default form dates
+      function setDefaultDates() {
+        const today = getTodayStr(0);
+        const soon = getTodayStr(3);
+        const invAdded = document.getElementById('inv-added-date');
+        const invTarget = document.getElementById('inv-target-date');
+        const wasteDate = document.getElementById('waste-date');
+        if (invAdded && !invAdded.value) invAdded.value = today;
+        if (invTarget && !invTarget.value) invTarget.value = soon;
+        if (wasteDate && !wasteDate.value) wasteDate.value = today;
+      }
+
+      // Tab Navigation
+      function switchTab(tabName) {
+        state.activeTab = tabName;
+        document.querySelectorAll('.module-view').forEach((sec) => {
+          sec.classList.add('hidden');
+        });
+        const targetView = document.getElementById('view-' + tabName);
+        if (targetView) targetView.classList.remove('hidden');
+
+        document.querySelectorAll('.tab-btn').forEach((btn) => {
+          const isCurrent = btn.dataset.tab === tabName;
+          btn.className = isCurrent
+            ? 'tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition-colors bg-emerald-600 text-white flex items-center gap-1.5'
+            : 'tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium whitespace-nowrap transition-colors text-slate-600 hover:bg-slate-100 flex items-center gap-1.5';
+          if (isCurrent) {
+            btn.setAttribute('aria-current', 'page');
+          } else {
+            btn.removeAttribute('aria-current');
+          }
+        });
+
+        if (tabName === 'analytics') {
+          renderAnalytics();
+        }
+      }
+
+      document.querySelectorAll('[data-tab]').forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      // Global selectors sync
+      const globalHouseholdSelect = document.getElementById('global-household-select');
+      const globalPeriodSelect = document.getElementById('global-period-select');
+      const wasteHouseholdSelect = document.getElementById('waste-household');
+      const wastePeriodSelect = document.getElementById('waste-period');
+
+      function syncGlobalSelectors() {
+        globalHouseholdSelect.value = state.activeHousehold;
+        globalPeriodSelect.value = state.activePeriod;
+        wasteHouseholdSelect.value = state.activeHousehold;
+        wastePeriodSelect.value = state.activePeriod;
+      }
+
+      globalHouseholdSelect.addEventListener('change', (e) => {
+        state.activeHousehold = e.target.value;
+        wasteHouseholdSelect.value = state.activeHousehold;
+        persistAll();
+      });
+
+      globalPeriodSelect.addEventListener('change', (e) => {
+        state.activePeriod = e.target.value;
+        wastePeriodSelect.value = state.activePeriod;
+        persistAll();
+      });
+
+      // =========================================================
+      // 1. INVENTORY LOGIC
+      // =========================================================
+      document.getElementById('inventory-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('inv-name').value.trim();
+        const quantity = document.getElementById('inv-quantity').value.trim();
+        const category = document.getElementById('inv-category').value;
+        const addedDate = document.getElementById('inv-added-date').value;
+        const targetDate = document.getElementById('inv-target-date').value;
+        const estimatedGrams = parseInt(document.getElementById('inv-weight-grams').value, 10) || 200;
+
+        if (!name || !quantity) {
+          showToast('Lütfen gıda adını ve miktarını girin.', 'warning');
+          return;
+        }
+
+        const newItem = {
+          id: 'inv-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+          name,
+          quantity,
+          category,
+          addedDate,
+          targetDate,
+          estimatedGrams,
+          status: 'active',
+          updatedAt: getTodayStr(0)
+        };
+
+        state.inventory.unshift(newItem);
+        persistAll();
+        document.getElementById('inv-name').value = '';
+        document.getElementById('inv-quantity').value = '';
+        renderAll();
+        showToast(`"${name}" buzdolabı envanterine eklendi.`);
+      });
+
+      document.getElementById('inv-search').addEventListener('input', renderInventory);
+      document.getElementById('inv-filter-category').addEventListener('change', renderInventory);
+
+      function markItemConsumed(itemId) {
+        const item = state.inventory.find((i) => i.id === itemId);
+        if (!item) return;
+        item.status = 'consumed';
+        item.updatedAt = getTodayStr(0);
+        persistAll();
+        renderAll();
+        showToast(`"${item.name}" tüketildi olarak işaretlendi.`);
+      }
+
+      function openWasteTransfer(itemId) {
+        const item = state.inventory.find((i) => i.id === itemId);
+        if (!item) return;
+        state.pendingWasteItemId = itemId;
+        document.getElementById('waste-transfer-item-name').textContent = `${item.name} (${item.quantity})`;
+        document.getElementById('transfer-grams').value = item.estimatedGrams || 200;
+        document.getElementById('waste-transfer-panel').classList.remove('hidden');
+        document.getElementById('waste-transfer-panel').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+
+      document.getElementById('waste-transfer-cancel').addEventListener('click', () => {
+        state.pendingWasteItemId = null;
+        document.getElementById('waste-transfer-panel').classList.add('hidden');
+      });
+
+      document.getElementById('waste-transfer-confirm').addEventListener('click', () => {
+        if (!state.pendingWasteItemId) return;
+        const item = state.inventory.find((i) => i.id === state.pendingWasteItemId);
+        const grams = parseInt(document.getElementById('transfer-grams').value, 10);
+        const reason = document.getElementById('transfer-reason').value;
+
+        if (!item || !grams || grams <= 0) {
+          showToast('Lütfen geçerli bir gramaj değeri girin.', 'warning');
+          return;
+        }
+
+        item.status = 'wasted';
+        item.updatedAt = getTodayStr(0);
+
+        state.waste.unshift({
+          id: 'w-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+          household: state.activeHousehold,
+          period: state.activePeriod,
+          category: item.category,
+          grams,
+          date: getTodayStr(0),
+          reason,
+          note: `${item.name} (${item.quantity}) envanterden atığa ayrıldı`
+        });
+
+        state.pendingWasteItemId = null;
+        document.getElementById('waste-transfer-panel').classList.add('hidden');
+        persistAll();
+        renderAll();
+        showToast(`"${item.name}" (${grams} g) gıda atığı kaydına aktarıldı.`);
+      });
+
+      function renderInventory() {
+        const searchTerm = normalizeText(document.getElementById('inv-search').value);
+        const catFilter = document.getElementById('inv-filter-category').value;
+
+        const activeItems = state.inventory.filter((item) => item.status === 'active');
+        const consumedCount = state.inventory.filter((item) => item.status === 'consumed').length;
+        const wastedCount = state.inventory.filter((item) => item.status === 'wasted').length;
+        const urgentCount = activeItems.filter((item) => getDaysUntil(item.targetDate) <= 2).length;
+
+        document.getElementById('stat-active-items').textContent = String(activeItems.length);
+        document.getElementById('stat-urgent-items').textContent = String(urgentCount);
+        document.getElementById('stat-consumed-items').textContent = String(consumedCount);
+        document.getElementById('stat-wasted-items').textContent = String(wastedCount);
+        document.getElementById('reminder-count-badge').textContent = String(urgentCount);
+
+        const filtered = activeItems.filter((item) => {
+          const matchesCat = catFilter === 'ALL' || item.category === catFilter;
+          const matchesSearch = !searchTerm ||
+            normalizeText(item.name).includes(searchTerm) ||
+            normalizeText(item.category).includes(searchTerm);
+          return matchesCat && matchesSearch;
+        });
+
+        const listEl = document.getElementById('inventory-list');
+        if (filtered.length === 0) {
+          listEl.innerHTML = `
+            <div class="p-6 text-center rounded-2xl border border-dashed border-slate-300 text-sm text-slate-500">
+              Filtreye uygun aktif buzdolabı ürünü bulunamadı. Sol panelden yeni ürün ekleyebilir veya "Araştırma Paneli" sekmesinden örnek veri yükleyebilirsiniz.
+            </div>
+          `;
+        } else {
+          listEl.innerHTML = filtered.map((item) => {
+            const daysLeft = getDaysUntil(item.targetDate);
+            let dateBadgeClass = 'bg-slate-100 text-slate-700';
+            let dateLabel = `Hedef: ${item.targetDate} (${daysLeft} gün)`;
+            if (daysLeft < 0) {
+              dateBadgeClass = 'bg-rose-100 text-rose-800 border border-rose-200';
+              dateLabel = `Hedef tarih ${Math.abs(daysLeft)} gün geçti (${item.targetDate})`;
+            } else if (daysLeft === 0) {
+              dateBadgeClass = 'bg-amber-100 text-amber-900 border border-amber-200';
+              dateLabel = `Bugün hedef tüketim günü (${item.targetDate})`;
+            } else if (daysLeft <= 2) {
+              dateBadgeClass = 'bg-amber-50 text-amber-800 border border-amber-200';
+              dateLabel = `${daysLeft} gün içinde tüketilmeli (${item.targetDate})`;
+            }
+
+            return `
+              <div class="p-3.5 sm:p-4 rounded-2xl border border-slate-200 hover:border-slate-300 bg-slate-50/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-colors">
+                <div class="space-y-1">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="font-semibold text-sm text-slate-900">${escapeHtml(item.name)}</span>
+                    <span class="text-xs font-medium px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                      ${escapeHtml(item.category)}
+                    </span>
+                    <span class="text-xs font-medium text-slate-600">${escapeHtml(item.quantity)}</span>
+                  </div>
+                  <div class="flex items-center gap-2 flex-wrap text-xs">
+                    <span class="text-slate-400">Eklenme: ${escapeHtml(item.addedDate)}</span>
+                    <span class="px-2 py-0.5 rounded-full font-medium ${dateBadgeClass}">${escapeHtml(dateLabel)}</span>
+                  </div>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <button type="button" onclick="window.__app.consumeItem('${item.id}')"
+                    class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-colors cursor-pointer">
+                    Tüketildi
+                  </button>
+                  <button type="button" onclick="window.__app.wasteItem('${item.id}')"
+                    class="px-3 py-1.5 rounded-xl bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 text-xs font-semibold transition-colors cursor-pointer">
+                    Atığa Ayır
+                  </button>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+
+        // Render recent completed/wasted history
+        const historyItems = state.inventory
+          .filter((i) => i.status !== 'active')
+          .slice(0, 6);
+        const histEl = document.getElementById('inventory-history-list');
+        if (historyItems.length === 0) {
+          histEl.innerHTML = '<p class="text-slate-400">Henüz tüketilen veya atığa ayrılan envanter kaydı yok.</p>';
+        } else {
+          histEl.innerHTML = historyItems.map((h) => {
+            const statusText = h.status === 'consumed' ? 'Tüketildi' : 'Atığa Ayrıldı';
+            const badgeStyle = h.status === 'consumed' ? 'text-emerald-700 bg-emerald-50' : 'text-rose-700 bg-rose-50';
+            return `
+              <div class="flex items-center justify-between py-1 px-2.5 rounded-lg bg-slate-50">
+                <span><strong>${escapeHtml(h.name)}</strong> (${escapeHtml(h.quantity)}) — ${escapeHtml(h.updatedAt)}</span>
+                <span class="px-2 py-0.5 rounded-full font-medium ${badgeStyle}">${statusText}</span>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
+      // =========================================================
+      // 2. CONSUME FIRST & REMINDERS LOGIC
+      // =========================================================
+      function renderConsumeFirst() {
+        const activeItems = state.inventory
+          .filter((i) => i.status === 'active')
+          .slice()
+          .sort((a, b) => getDaysUntil(a.targetDate) - getDaysUntil(b.targetDate));
+
+        const container = document.getElementById('consume-first-list');
+        if (activeItems.length === 0) {
+          container.innerHTML = `
+            <div class="p-6 text-center rounded-2xl border border-dashed border-slate-300 text-sm text-slate-500">
+              Önceliklendirilecek aktif buzdolabı ürünü bulunmuyor.
+            </div>
+          `;
+        } else {
+          container.innerHTML = activeItems.map((item, idx) => {
+            const days = getDaysUntil(item.targetDate);
+            let priorityLabel = 'Planlı Tüketim';
+            let cardBorder = 'border-slate-200 bg-white';
+            let pillClass = 'bg-slate-100 text-slate-700';
+
+            if (days < 0) {
+              priorityLabel = `Hedef Tarih Geçti (${Math.abs(days)} gün)`;
+              cardBorder = 'border-rose-300 bg-rose-50/40';
+              pillClass = 'bg-rose-100 text-rose-900 font-semibold';
+            } else if (days === 0) {
+              priorityLabel = 'Bugün Tüketim Önceliği';
+              cardBorder = 'border-amber-300 bg-amber-50/50';
+              pillClass = 'bg-amber-200 text-amber-950 font-semibold';
+            } else if (days <= 2) {
+              priorityLabel = `Öncelikli Hatırlatma (${days} gün kaldı)`;
+              cardBorder = 'border-amber-200 bg-amber-50/25';
+              pillClass = 'bg-amber-100 text-amber-900 font-medium';
+            } else {
+              priorityLabel = `${days} gün sonra`;
+            }
+
+            return `
+              <div class="p-4 rounded-2xl border ${cardBorder} flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-start gap-3">
+                  <span class="w-7 h-7 rounded-full bg-slate-900 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
+                    ${idx + 1}
+                  </span>
+                  <div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                      <span class="font-semibold text-sm text-slate-900">${escapeHtml(item.name)}</span>
+                      <span class="text-xs text-slate-600">(${escapeHtml(item.quantity)})</span>
+                      <span class="text-xs px-2 py-0.5 rounded-full ${pillClass}">${escapeHtml(priorityLabel)}</span>
+                    </div>
+                    <p class="text-xs text-slate-500 mt-0.5">
+                      Kategori: ${escapeHtml(item.category)} · Hedef Tüketim: ${escapeHtml(item.targetDate)}
+                    </p>
+                  </div>
+                </div>
+                <div class="flex items-center gap-2 self-end sm:self-center">
+                  <button type="button" onclick="window.__app.consumeItem('${item.id}')"
+                    class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer">
+                    Tüketildi
+                  </button>
+                  <button type="button" onclick="window.__app.wasteItem('${item.id}')"
+                    class="px-3 py-1.5 rounded-xl bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 text-xs font-semibold cursor-pointer">
+                    Atığa Ayır
+                  </button>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+
+        const logsEl = document.getElementById('reminder-logs-list');
+        if (state.reminderLogs.length === 0) {
+          logsEl.innerHTML = '<p class="text-slate-400">Henüz hatırlatma kontrol kaydı oluşturulmadı.</p>';
+        } else {
+          logsEl.innerHTML = state.reminderLogs.slice(0, 5).map((log) => `
+            <div class="flex items-center justify-between py-1.5 px-3 rounded-lg bg-slate-50 border border-slate-100">
+              <span><strong>${escapeHtml(log.date)}</strong> · ${escapeHtml(log.household)} · ${escapeHtml(log.note)}</span>
+              <span class="font-semibold text-amber-800">${log.urgentCount} öncelikli ürün</span>
+            </div>
+          `).join('');
+        }
+      }
+
+      document.getElementById('log-reminder-check-btn').addEventListener('click', () => {
+        const urgentCount = state.inventory.filter(
+          (i) => i.status === 'active' && getDaysUntil(i.targetDate) <= 2
+        ).length;
+
+        state.reminderLogs.unshift({
+          id: 'rem-' + Date.now(),
+          date: getTodayStr(0),
+          household: state.activeHousehold,
+          urgentCount,
+          note: 'Önce tüket hatırlatma listesi incelendi'
+        });
+        persistAll();
+        renderConsumeFirst();
+        renderAnalyticsSummaryMetrics();
+        showToast(`Hatırlatma kontrolü kaydedildi (${urgentCount} öncelikli ürün).`);
+      });
+
+      // =========================================================
+      // 3. WEEKLY SHOPPING PLAN & REBUY ALERT LOGIC
+      // =========================================================
+      function findMatchingInventoryItem(itemName) {
+        const normQuery = normalizeText(itemName);
+        if (!normQuery) return null;
+        const activeItems = state.inventory.filter((i) => i.status === 'active');
+        // Exact match first, then substring match
+        return (
+          activeItems.find((i) => normalizeText(i.name) === normQuery) ||
+          activeItems.find(
+            (i) =>
+              normalizeText(i.name).includes(normQuery) ||
+              normQuery.includes(normalizeText(i.name))
+          ) ||
+          null
+        );
+      }
+
+      function addShoppingItemToState({ name, quantity, category, hadRebuyAlert, rebuyDecision }) {
+        state.shopping.unshift({
+          id: 'shop-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+          name,
+          quantity,
+          category,
+          hadRebuyAlert,
+          rebuyDecision,
+          checked: false
+        });
+
+        if (hadRebuyAlert && rebuyDecision) {
+          state.rebuyLogs.unshift({
+            id: 'rebuy-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+            itemName: name,
+            matchedInventoryName: `${name} (Envanter eşleşmesi)`,
+            decision: rebuyDecision,
+            date: getTodayStr(0)
+          });
+        }
+
+        state.pendingRebuyItem = null;
+        document.getElementById('rebuy-alert-box').classList.add('hidden');
+        document.getElementById('shop-name').value = '';
+        document.getElementById('shop-quantity').value = '';
+        persistAll();
+        renderShopping();
+        renderAnalyticsSummaryMetrics();
+      }
+
+      document.getElementById('shopping-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('shop-name').value.trim();
+        const quantity = document.getElementById('shop-quantity').value.trim();
+        const category = document.getElementById('shop-category').value;
+
+        if (!name || !quantity) {
+          showToast('Lütfen ürün adı ve miktarını girin.', 'warning');
+          return;
+        }
+
+        const existingMatch = findMatchingInventoryItem(name);
+        if (existingMatch) {
+          state.pendingRebuyItem = { name, quantity, category, matched: existingMatch };
+          const alertBox = document.getElementById('rebuy-alert-box');
+          const detailEl = document.getElementById('rebuy-alert-detail');
+          detailEl.textContent = `Buzdolabı envanterinde "${existingMatch.name}" (${existingMatch.quantity}, hedef tüketim: ${existingMatch.targetDate}) zaten kayıtlı görünüyor. Gereksiz tekrar satın alımı önlemek için durumu kontrol edin.`;
+          alertBox.classList.remove('hidden');
+          return;
+        }
+
+        addShoppingItemToState({
+          name,
+          quantity,
+          category,
+          hadRebuyAlert: false,
+          rebuyDecision: null
+        });
+        showToast(`"${name}" haftalık alışveriş planına eklendi.`);
+      });
+
+      document.getElementById('rebuy-confirm-btn').addEventListener('click', () => {
+        if (!state.pendingRebuyItem) return;
+        const { name, quantity, category } = state.pendingRebuyItem;
+        addShoppingItemToState({
+          name,
+          quantity,
+          category,
+          hadRebuyAlert: true,
+          rebuyDecision: 'Onaylandı (Tekrar Alım)'
+        });
+        showToast(`"${name}" tekrar satın alma kaydıyla alışveriş listesine eklendi.`, 'warning');
+      });
+
+      document.getElementById('rebuy-skip-btn').addEventListener('click', () => {
+        if (!state.pendingRebuyItem) return;
+        const { name, matched } = state.pendingRebuyItem;
+        state.rebuyLogs.unshift({
+          id: 'rebuy-' + Date.now(),
+          itemName: name,
+          matchedInventoryName: matched ? `${matched.name} (${matched.quantity})` : name,
+          decision: 'Vazgeçildi (Evdeki Stok Kullanılacak)',
+          date: getTodayStr(0)
+        });
+        state.pendingRebuyItem = null;
+        document.getElementById('rebuy-alert-box').classList.add('hidden');
+        document.getElementById('shop-name').value = '';
+        document.getElementById('shop-quantity').value = '';
+        persistAll();
+        renderShopping();
+        renderAnalyticsSummaryMetrics();
+        showToast(`"${name}" için tekrar alımdan vazgeçildi ve kayıt altına alındı.`);
+      });
+
+      function toggleShoppingCheck(id) {
+        const item = state.shopping.find((s) => s.id === id);
+        if (!item) return;
+        item.checked = !item.checked;
+        persistAll();
+        renderShopping();
+      }
+
+      function removeShoppingItem(id) {
+        state.shopping = state.shopping.filter((s) => s.id !== id);
+        persistAll();
+        renderShopping();
+      }
+
+      function renderShopping() {
+        const container = document.getElementById('shopping-list-container');
+        document.getElementById('shopping-count-badge').textContent = `${state.shopping.length} ürün`;
+        document.getElementById('rebuy-total-badge').textContent = `${state.rebuyLogs.length} kayıt`;
+
+        if (state.shopping.length === 0) {
+          container.innerHTML = `
+            <div class="p-6 text-center rounded-2xl border border-dashed border-slate-300 text-sm text-slate-500">
+              Haftalık alışveriş planı henüz boş. Soldaki formdan ürün ekleyebilirsiniz.
+            </div>
+          `;
+        } else {
+          container.innerHTML = state.shopping.map((item) => `
+            <div class="p-3 rounded-xl border border-slate-200 flex items-center justify-between gap-3 ${item.checked ? 'bg-slate-50 opacity-75' : 'bg-white'}">
+              <label class="flex items-center gap-3 cursor-pointer flex-1 min-w-0">
+                <input type="checkbox" ${item.checked ? 'checked' : ''} onchange="window.__app.toggleShop('${item.id}')"
+                  class="w-4 h-4 rounded accent-emerald-600 cursor-pointer" />
+                <div class="truncate">
+                  <span class="text-sm font-medium ${item.checked ? 'line-through text-slate-400' : 'text-slate-900'}">
+                    ${escapeHtml(item.name)}
+                  </span>
+                  <span class="text-xs text-slate-500 ml-1.5">(${escapeHtml(item.quantity)})</span>
+                  <span class="text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 ml-1.5">${escapeHtml(item.category)}</span>
+                  ${item.hadRebuyAlert ? `
+                    <span class="inline-block text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 ml-1.5">
+                      Evde Mevcut - Tekrar Satın Alma Uyarısı
+                    </span>
+                  ` : ''}
+                </div>
+              </label>
+              <button type="button" onclick="window.__app.removeShop('${item.id}')"
+                class="text-xs text-slate-400 hover:text-rose-600 px-2 py-1 cursor-pointer">
+                Sil
+              </button>
+            </div>
+          `).join('');
+        }
+
+        const logListEl = document.getElementById('rebuy-log-list');
+        if (state.rebuyLogs.length === 0) {
+          logListEl.innerHTML = '<p class="text-slate-400">Henüz tekrar satın alma uyarısı kaydı bulunmuyor.</p>';
+        } else {
+          logListEl.innerHTML = state.rebuyLogs.slice(0, 8).map((log) => {
+            const isConfirmed = log.decision.includes('Onaylandı');
+            return `
+              <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+                <div>
+                  <span class="font-semibold text-slate-800">${escapeHtml(log.itemName)}</span>
+                  <span class="text-slate-500"> · ${escapeHtml(log.date)}</span>
+                </div>
+                <span class="px-2 py-0.5 rounded-full font-medium self-start sm:self-auto ${isConfirmed ? 'bg-amber-100 text-amber-900' : 'bg-emerald-100 text-emerald-800'}">
+                  ${escapeHtml(log.decision)}
+                </span>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
+      // =========================================================
+      // 4. FOOD WASTE LOG LOGIC
+      // =========================================================
+      document.getElementById('waste-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const household = document.getElementById('waste-household').value;
+        const period = document.getElementById('waste-period').value;
+        const category = document.getElementById('waste-category').value;
+        const grams = parseInt(document.getElementById('waste-grams').value, 10);
+        const date = document.getElementById('waste-date').value;
+        const reason = document.getElementById('waste-reason').value;
+        const note = document.getElementById('waste-note').value.trim();
+
+        if (!grams || grams <= 0) {
+          showToast('Lütfen geçerli bir atık ağırlığı (gram) girin.', 'warning');
+          return;
+        }
+
+        state.waste.unshift({
+          id: 'w-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+          household,
+          period,
+          category,
+          grams,
+          date,
+          reason,
+          note
+        });
+
+        document.getElementById('waste-grams').value = '';
+        document.getElementById('waste-note').value = '';
+        persistAll();
+        renderAll();
+        showToast(`${household} için ${grams} g gıda atığı kaydedildi.`);
+      });
+
+      document.getElementById('waste-filter-period').addEventListener('change', renderWasteTable);
+      document.getElementById('waste-filter-household').addEventListener('change', renderWasteTable);
+
+      function deleteWasteEntry(id) {
+        state.waste = state.waste.filter((w) => w.id !== id);
+        persistAll();
+        renderAll();
+        showToast('Atık kaydı silindi.');
+      }
+
+      function renderWasteTable() {
+        const periodFilter = document.getElementById('waste-filter-period').value;
+        const hhFilter = document.getElementById('waste-filter-household').value;
+
+        const rows = state.waste.filter((w) => {
+          const pMatch = periodFilter === 'ALL' || w.period === periodFilter;
+          const hMatch = hhFilter === 'ALL' || w.household === hhFilter;
+          return pMatch && hMatch;
+        });
+
+        const tbody = document.getElementById('waste-table-body');
+        if (rows.length === 0) {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="7" class="py-8 text-center text-slate-400 text-sm">
+                Seçili filtrelerde gıda atığı kaydı bulunmuyor.
+              </td>
+            </tr>
+          `;
+          return;
+        }
+
+        tbody.innerHTML = rows.map((w) => {
+          const isBaseline = w.period.startsWith('Başlangıç');
+          const periodBadge = isBaseline
+            ? 'bg-slate-100 text-slate-700'
+            : 'bg-emerald-50 text-emerald-700 border border-emerald-200';
+          return `
+            <tr class="hover:bg-slate-50/70">
+              <td class="py-2.5 px-2.5 whitespace-nowrap text-slate-700">${escapeHtml(w.date)}</td>
+              <td class="py-2.5 px-2.5 whitespace-nowrap font-semibold text-slate-900">${escapeHtml(w.household)}</td>
+              <td class="py-2.5 px-2.5 whitespace-nowrap">
+                <span class="text-xs px-2 py-0.5 rounded-full font-medium ${periodBadge}">${escapeHtml(w.period)}</span>
+              </td>
+              <td class="py-2.5 px-2.5 whitespace-nowrap text-slate-700">${escapeHtml(w.category)}</td>
+              <td class="py-2.5 px-2.5 whitespace-nowrap text-right font-semibold text-rose-700">${w.grams} g</td>
+              <td class="py-2.5 px-2.5 text-slate-600">
+                <div>${escapeHtml(w.reason)}</div>
+                ${w.note ? `<div class="text-[11px] text-slate-400">${escapeHtml(w.note)}</div>` : ''}
+              </td>
+              <td class="py-2.5 px-2.5 whitespace-nowrap text-right">
+                <button type="button" onclick="window.__app.deleteWaste('${w.id}')"
+                  class="text-xs text-slate-400 hover:text-rose-600 px-2 py-1 cursor-pointer">
+                  Sil
+                </button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      // =========================================================
+      // 5. RESEARCH ANALYTICS, CHARTS & CSV EXPORT/IMPORT
+      // =========================================================
+      let charts = {
+        period: null,
+        category: null,
+        household: null
+      };
+
+      function computeAnalyticsMetrics() {
+        const baselineRows = state.waste.filter((w) => w.period === 'Başlangıç Dönemi - 2 Hafta');
+        const appRows = state.waste.filter((w) => w.period === 'Uygulama Dönemi - 2 Hafta');
+
+        const baselineTotal = baselineRows.reduce((sum, r) => sum + Number(r.grams || 0), 0);
+        const appTotal = appRows.reduce((sum, r) => sum + Number(r.grams || 0), 0);
+
+        const activeHouseholds = Array.from(new Set(state.waste.map((w) => w.household)));
+        const hhCount = activeHouseholds.length || 1;
+
+        const baselineAvg = Math.round(baselineTotal / hhCount);
+        const appAvg = Math.round(appTotal / hhCount);
+        const diffGrams = appTotal - baselineTotal;
+
+        const byCategory = {};
+        CATEGORIES.forEach((cat) => {
+          byCategory[cat] = { baseline: 0, app: 0, total: 0 };
+        });
+        state.waste.forEach((w) => {
+          const cat = byCategory[w.category] ? w.category : 'Diğer';
+          const g = Number(w.grams || 0);
+          if (w.period === 'Başlangıç Dönemi - 2 Hafta') {
+            byCategory[cat].baseline += g;
+          } else {
+            byCategory[cat].app += g;
+          }
+          byCategory[cat].total += g;
+        });
+
+        const byHousehold = {};
+        const hhList = HOUSEHOLDS.filter((h) => state.waste.some((w) => w.household === h));
+        const tableHouseholds = hhList.length > 0 ? hhList : ['AİLE-01'];
+        tableHouseholds.forEach((h) => {
+          byHousehold[h] = { baseline: 0, app: 0 };
+        });
+        state.waste.forEach((w) => {
+          if (!byHousehold[w.household]) {
+            byHousehold[w.household] = { baseline: 0, app: 0 };
+          }
+          const g = Number(w.grams || 0);
+          if (w.period === 'Başlangıç Dönemi - 2 Hafta') {
+            byHousehold[w.household].baseline += g;
+          } else {
+            byHousehold[w.household].app += g;
+          }
+        });
+
+        return {
+          baselineTotal,
+          appTotal,
+          baselineAvg,
+          appAvg,
+          diffGrams,
+          hasAnyWaste: state.waste.length > 0,
+          byCategory,
+          byHousehold,
+          tableHouseholds
+        };
+      }
+
+      function renderAnalyticsSummaryMetrics() {
+        const m = computeAnalyticsMetrics();
+        document.getElementById('kpi-baseline-total').textContent = `${m.baselineTotal} g`;
+        document.getElementById('kpi-baseline-avg').textContent = `Aile ortalaması: ${m.baselineAvg} g`;
+        document.getElementById('kpi-app-total').textContent = `${m.appTotal} g`;
+        document.getElementById('kpi-app-avg').textContent = `Aile ortalaması: ${m.appAvg} g`;
+
+        const diffEl = document.getElementById('kpi-diff-grams');
+        const descEl = document.getElementById('kpi-diff-desc');
+        if (!m.hasAnyWaste) {
+          diffEl.textContent = '0 g';
+          diffEl.className = 'text-2xl font-bold text-slate-900 mt-1';
+          descEl.textContent = 'Ölçüm kaydı girildiğinde hesaplanır';
+        } else if (m.diffGrams < 0) {
+          diffEl.textContent = `${m.diffGrams} g`;
+          diffEl.className = 'text-2xl font-bold text-emerald-700 mt-1';
+          descEl.textContent = `Uygulama döneminde ${Math.abs(m.diffGrams)} g daha az atık`;
+        } else if (m.diffGrams > 0) {
+          diffEl.textContent = `+${m.diffGrams} g`;
+          diffEl.className = 'text-2xl font-bold text-rose-700 mt-1';
+          descEl.textContent = `Uygulama döneminde ${m.diffGrams} g daha fazla atık`;
+        } else {
+          diffEl.textContent = '0 g';
+          diffEl.className = 'text-2xl font-bold text-slate-900 mt-1';
+          descEl.textContent = 'İki dönem toplamı eşit';
+        }
+
+        document.getElementById('kpi-rebuy-count').textContent = String(state.rebuyLogs.length);
+        document.getElementById('kpi-reminder-count').textContent = `Hatırlatma kontrolü: ${state.reminderLogs.length}`;
+
+        const demoBadge = document.getElementById('demo-badge');
+        const modePill = document.getElementById('analytics-data-mode-pill');
+        const toggleSampleBtn = document.getElementById('toggle-sample-data-btn');
+        if (state.isDemo) {
+          demoBadge.classList.remove('hidden');
+          modePill.textContent = 'Örnek / Demo Veri Modu';
+          modePill.className = 'text-xs font-medium px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900';
+          toggleSampleBtn.textContent = 'Örnek Veriyi Kaldır';
+        } else {
+          demoBadge.classList.add('hidden');
+          modePill.textContent = m.hasAnyWaste ? 'Kullanıcı Ölçüm Verisi' : 'Ölçüm Bekleniyor';
+          modePill.className = 'text-xs font-medium px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700';
+          toggleSampleBtn.textContent = 'Örnek Veri Yükle';
+        }
+      }
+
+      function renderAnalytics() {
+        renderAnalyticsSummaryMetrics();
+        const m = computeAnalyticsMetrics();
+
+        // Render Household Summary Table
+        const hhTbody = document.getElementById('summary-household-tbody');
+        hhTbody.innerHTML = m.tableHouseholds.map((h) => {
+          const b = m.byHousehold[h]?.baseline || 0;
+          const a = m.byHousehold[h]?.app || 0;
+          const diff = a - b;
+          const diffStr = diff > 0 ? `+${diff} g` : `${diff} g`;
+          const diffColor = diff < 0 ? 'text-emerald-700 font-semibold' : diff > 0 ? 'text-rose-700 font-semibold' : 'text-slate-600';
+          return `
+            <tr>
+              <td class="py-2 px-2 font-semibold text-slate-900">${escapeHtml(h)}</td>
+              <td class="py-2 px-2 text-right text-slate-700">${b} g</td>
+              <td class="py-2 px-2 text-right text-slate-700">${a} g</td>
+              <td class="py-2 px-2 text-right ${diffColor}">${diffStr}</td>
+            </tr>
+          `;
+        }).join('');
+
+        // Render Category Summary Table
+        const catTbody = document.getElementById('summary-category-tbody');
+        catTbody.innerHTML = CATEGORIES.map((cat) => {
+          const entry = m.byCategory[cat];
+          return `
+            <tr>
+              <td class="py-2 px-2 font-medium text-slate-900">${escapeHtml(cat)}</td>
+              <td class="py-2 px-2 text-right text-slate-700">${entry.baseline} g</td>
+              <td class="py-2 px-2 text-right text-slate-700">${entry.app} g</td>
+              <td class="py-2 px-2 text-right font-semibold text-slate-900">${entry.total} g</td>
+            </tr>
+          `;
+        }).join('');
+
+        // Destroy previous Chart.js instances cleanly before redrawing
+        if (typeof Chart === 'undefined') return;
+        ['period', 'category', 'household'].forEach((key) => {
+          if (charts[key]) {
+            charts[key].destroy();
+            charts[key] = null;
+          }
+        });
+
+        // 1. Period Comparison Chart
+        const periodCtx = document.getElementById('chart-period-comparison').getContext('2d');
+        charts.period = new Chart(periodCtx, {
+          type: 'bar',
+          data: {
+            labels: ['Başlangıç Dönemi (2 Hafta)', 'Uygulama Dönemi (2 Hafta)'],
+            datasets: [{
+              label: 'Toplam Atık (gram)',
+              data: [m.baselineTotal, m.appTotal],
+              backgroundColor: ['#94a3b8', '#059669'],
+              borderRadius: 8
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true } }
+          }
+        });
+
+        // 2. Category Breakdown Chart
+        const catCtx = document.getElementById('chart-category-breakdown').getContext('2d');
+        charts.category = new Chart(catCtx, {
+          type: 'bar',
+          data: {
+            labels: CATEGORIES,
+            datasets: [
+              {
+                label: 'Başlangıç (g)',
+                data: CATEGORIES.map((c) => m.byCategory[c].baseline),
+                backgroundColor: '#cbd5e1',
+                borderRadius: 6
+              },
+              {
+                label: 'Uygulama (g)',
+                data: CATEGORIES.map((c) => m.byCategory[c].app),
+                backgroundColor: '#10b981',
+                borderRadius: 6
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: { y: { beginAtZero: true } }
+          }
+        });
+
+        // 3. Household Comparison Chart
+        const hhCtx = document.getElementById('chart-household-comparison').getContext('2d');
+        charts.household = new Chart(hhCtx, {
+          type: 'bar',
+          data: {
+            labels: m.tableHouseholds,
+            datasets: [
+              {
+                label: 'Başlangıç Dönemi (g)',
+                data: m.tableHouseholds.map((h) => m.byHousehold[h]?.baseline || 0),
+                backgroundColor: '#64748b',
+                borderRadius: 6
+              },
+              {
+                label: 'Uygulama Dönemi (g)',
+                data: m.tableHouseholds.map((h) => m.byHousehold[h]?.app || 0),
+                backgroundColor: '#059669',
+                borderRadius: 6
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: { y: { beginAtZero: true } }
+          }
+        });
+      }
+
+      // Sample data toggle & Clear data
+      document.getElementById('toggle-sample-data-btn').addEventListener('click', () => {
+        if (state.isDemo) {
+          state.inventory = [];
+          state.shopping = [];
+          state.rebuyLogs = [];
+          state.reminderLogs = [];
+          state.waste = [];
+          state.isDemo = false;
+          persistAll();
+          renderAll();
+          showToast('Örnek / demo veriler kaldırıldı.');
+        } else {
+          const sample = getSampleData();
+          state.inventory = sample.inventory;
+          state.shopping = sample.shopping;
+          state.rebuyLogs = sample.rebuyLogs;
+          state.reminderLogs = sample.reminderLogs;
+          state.waste = sample.waste;
+          state.isDemo = true;
+          persistAll();
+          renderAll();
+          showToast('Örnek araştırma ve buzdolabı verileri yüklendi (Demo Veri olarak işaretlendi).', 'warning');
+        }
+      });
+
+      document.getElementById('clear-all-data-btn').addEventListener('click', () => {
+        state.inventory = [];
+        state.shopping = [];
+        state.rebuyLogs = [];
+        state.reminderLogs = [];
+        state.waste = [];
+        state.isDemo = false;
+        persistAll();
+        renderAll();
+        showToast('Tüm yerel kayıtlar temizlendi.');
+      });
+
+      // CSV Export (Anonymous research waste data)
+      document.getElementById('export-csv-btn').addEventListener('click', () => {
+        const headers = ['Tarih', 'Anonim_Aile_Kodu', 'Donem', 'Kategori', 'Miktar_Gram', 'Atik_Nedeni', 'Not'];
+        const rows = state.waste.map((w) => [
+          w.date,
+          w.household,
+          w.period,
+          w.category,
+          w.grams,
+          w.reason,
+          (w.note || '').replace(/[\r\n]+/g, ' ')
+        ]);
+
+        const csvContent = '\uFEFF' + [headers, ...rows]
+          .map((row) => row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(';'))
+          .join('\r\n');
+
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `evdeisrafyok_anonim_atik_verileri_${getTodayStr(0)}.csv`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+        showToast('Anonim araştırma verileri CSV olarak indirildi.');
+      });
+
+      // CSV Import
+      document.getElementById('import-csv-input').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = function (evt) {
+          try {
+            const text = String(evt.target.result || '').replace(/^\uFEFF/, '');
+            const lines = text.split(/\r?\n/).filter((l) => l.trim().length > 0);
+            if (lines.length < 2) {
+              showToast('CSV dosyasında içe aktarılacak satır bulunamadı.', 'warning');
+              return;
+            }
+            const sep = lines[0].includes(';') ? ';' : ',';
+            const parsed = [];
+
+            for (let i = 1; i < lines.length; i++) {
+              const cols = lines[i]
+                .split(sep)
+                .map((c) => c.trim().replace(/^"|"$/g, '').replace(/""/g, '"'));
+              if (cols.length >= 5) {
+                const grams = parseInt(cols[4], 10);
+                if (!isNaN(grams) && grams > 0) {
+                  parsed.push({
+                    id: 'w-imp-' + Date.now() + '-' + i,
+                    date: cols[0] || getTodayStr(0),
+                    household: HOUSEHOLDS.includes(cols[1]) ? cols[1] : 'AİLE-01',
+                    period: cols[2] && cols[2].includes('Başlangıç')
+                      ? 'Başlangıç Dönemi - 2 Hafta'
+                      : 'Uygulama Dönemi - 2 Hafta',
+                    category: CATEGORIES.includes(cols[3]) ? cols[3] : 'Diğer',
+                    grams,
+                    reason: cols[5] || 'Diğer',
+                    note: cols[6] || 'CSV içe aktarım'
+                  });
+                }
+              }
+            }
+
+            if (parsed.length === 0) {
+              showToast('Geçerli gramaj içeren satır bulunamadı.', 'warning');
+              return;
+            }
+
+            state.waste = [...parsed, ...state.waste];
+            state.isDemo = false;
+            persistAll();
+            renderAll();
+            showToast(`${parsed.length} adet atık kaydı CSV dosyasından içe aktarıldı.`);
+          } catch (err) {
+            console.error('CSV içe aktarma hatası:', err);
+            showToast('CSV dosyası okunurken bir hata oluştu.', 'error');
+          } finally {
+            e.target.value = '';
+          }
+        };
+        reader.readAsText(file, 'UTF-8');
+      });
+
+      // HTML Escape helper
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      // Expose controlled actions for inline handlers
+      window.__app = {
+        consumeItem: markItemConsumed,
+        wasteItem: openWasteTransfer,
+        toggleShop: toggleShoppingCheck,
+        removeShop: removeShoppingItem,
+        deleteWaste: deleteWasteEntry
+      };
+
+      // Master Render
+      function renderAll() {
+        syncGlobalSelectors();
+        renderInventory();
+        renderConsumeFirst();
+        renderShopping();
+        renderWasteTable();
+        renderAnalyticsSummaryMetrics();
+        if (state.activeTab === 'analytics') {
+          renderAnalytics();
+        }
+      }
+
+      // Boot
+      setDefaultDates();
+      renderAll();
+      switchTab('inventory');
+    })();
+  </script>
+</body>
+</html>
